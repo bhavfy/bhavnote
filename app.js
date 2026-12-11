@@ -3,7 +3,7 @@
   "use strict";
 
   var KEY = "bhavnote.v1";
-  var ASSET_V = "20261107d";
+  var ASSET_V = "20261211-studio1";
   var SCHEMA = 3;
 
   /* ---------------- types ---------------- */
@@ -15,8 +15,8 @@
     income: { label: "Income", one: "Income", route: "paisa", icon: "i-rupee", opt: "status", opts: ["paid", "pending"], hint: "Payment received or due" },
     expense:{ label: "Kharcha", one: "Kharcha", route: "paisa", icon: "i-wallet", opt: "category", opts: ["software", "gear", "internet", "food", "travel", "other"], hint: "Money spent" }
   };
-  var ORDER = ["note", "video", "client", "post"];
-  var CREATE_ORDER = ["note", "post", "income", "expense", "client", "video"];
+  var ORDER = ["note", "post"];
+  var CREATE_ORDER = ["note", "post", "income", "expense"];
   var PLATFORMS = ["reel", "yt", "shorts"];
   var PLATFORM_LABEL = { reel: "Reel", yt: "YouTube", shorts: "Shorts" };
   var PAY_MODES = ["upi", "cash", "bank"];
@@ -386,9 +386,9 @@
   }
 
   /* ---------------- router ---------------- */
-  var ROUTES = ["dashboard", "notes", "calendar", "paisa", "youtube", "clients", "favorites", "settings", "history", "books"];
+  var ROUTES = ["dashboard", "notes", "calendar", "paisa", "favorites", "settings", "history", "books"];
   var VIEWS = {}; // routes provided by feature modules (paisa.js, calendar.js, history.js, books.js)
-  function currentRoute() { var r = (location.hash || "").replace(/^#\/?/, "").split("?")[0]; if (r === "ideas" || r === "lab") return "notes"; if (r === "ai" || r === "sahayak") return "dashboard"; return ROUTES.indexOf(r) > -1 ? r : "dashboard"; }
+  function currentRoute() { var r = (location.hash || "").replace(/^#\/?/, "").split("?")[0]; if (r === "ideas" || r === "lab") return "notes"; if (["ai", "sahayak", "clients", "youtube", "revisions"].indexOf(r) >= 0) return "dashboard"; return ROUTES.indexOf(r) > -1 ? r : "dashboard"; }
   var TITLES = { dashboard: "Bhavnote", notes: "Notes", calendar: "Content Calendar", paisa: "Paisa", history: "History", books: "Books", youtube: "YouTube Store", clients: "Clients", favorites: "Favorites", settings: "Settings" };
   /* Heavy feature modules (History, Books) are loaded after the first paint, or right away when their route is opened. */
   var MODS = { history: "history.js", books: "books.js" }, modP = {};
@@ -405,7 +405,7 @@
   function loadAllMods() { return loadMod("history").then(function () { return loadMod("books"); }); }
   var lastRoute = null;
   function render() {
-    if (/^#\/?(ai|sahayak)(\?|$)/.test(location.hash || "")) { try { history.replaceState(null, "", location.pathname + location.search + "#/dashboard"); } catch (e) { location.hash = "#/dashboard"; } }
+    if (/^#\/?(ai|sahayak|clients|youtube|revisions)(\?|$)/.test(location.hash || "")) { try { history.replaceState(null, "", location.pathname + location.search + "#/dashboard"); } catch (e) { location.hash = "#/dashboard"; } }
     ui.route = currentRoute();
     var v = $("#view");
     var r = ui.route;
@@ -426,7 +426,7 @@
     updateCounts();
     afterRender(r);
     if (VIEWS[r] && VIEWS[r].after) VIEWS[r].after();
-    if (lastRoute !== null && lastRoute !== r && v.animate) v.animate([{ opacity: 0, transform: "translate3d(0,10px,0)" }, { opacity: 1, transform: "none" }], { duration: 220, easing: "cubic-bezier(.2,.8,.2,1)" });
+    if (lastRoute !== null && lastRoute !== r && v.animate && !matchMedia("(prefers-reduced-motion: reduce)").matches) v.animate([{ opacity: 0, transform: "translate3d(0,10px,0)" }, { opacity: 1, transform: "none" }], { duration: 220, easing: "cubic-bezier(.2,.8,.2,1)" });
     lastRoute = r;
   }
   function updateCounts() {
@@ -464,14 +464,16 @@
     try {
       var t = JSON.parse(localStorage.getItem(THEME_KEY) || "null"); if (!t || typeof t !== "object") return;
       var tiles = {}; Object.keys(t.tiles || {}).forEach(function (k) { if (TILE_NAMES[k] && okHex(t.tiles[k])) tiles[k] = okHex(t.tiles[k]); });
-      THEME = { tiles: tiles, accent: okHex(t.accent), page: t.page === "graphite" ? "graphite" : "" };
+      THEME = { tiles: tiles, accent: okHex(t.accent), page: ["graphite", "black"].indexOf(t.page) >= 0 ? t.page : "" };
     } catch (e) {}
   }
   function saveTheme() { try { localStorage.setItem(THEME_KEY, JSON.stringify(THEME)); } catch (e) {} }
   function applyTheme() {
     var st = document.documentElement.style;
     if (THEME.accent) st.setProperty("--c-mustard", THEME.accent); else st.removeProperty("--c-mustard");
-    st.setProperty("--bg", THEME.page === "graphite" ? "#1c1c1e" : "#000");
+    document.documentElement.dataset.studioSkin = THEME.page || "light";
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.content = THEME.page ? (THEME.page === "black" ? "#08090a" : "#101114") : "#f7f8fa";
   }
   function paintTile(el, hex) {
     if (!el) return;
@@ -512,19 +514,20 @@
     d.querySelector("#tintPick").value = hex || "#f2c14e";
   }
   function themeSection() {
-    var acc = THEME.accent || "#f2c14e", pg = THEME.page === "graphite";
+    var acc = THEME.accent || "#f2c14e", pg = THEME.page;
     return '<section class="panel" aria-labelledby="tcH"><h2 id="tcH">Theme rang</h2>' +
       '<p>Har card ka rang uske palette button se badlo. Yahan app ka accent aur background.</p>' +
       '<p class="tc-label">Accent</p><div class="tint-sw" role="radiogroup" aria-label="Accent colour">' + swatchRow(PALETTE, acc, "data-theme-accent") + '</div>' +
       '<div class="tint-row"><label class="tint-pick"><span>Apna rang</span><input type="color" id="accentPick" value="' + acc + '"></label></div>' +
       '<p class="tc-label">Background</p><div class="tc-seg" role="group" aria-label="Background">' +
-      '<button type="button" class="chip" data-theme-page="" aria-pressed="' + !pg + '">Black</button>' +
-      '<button type="button" class="chip" data-theme-page="graphite" aria-pressed="' + pg + '">Dark grey</button></div>' +
+      '<button type="button" class="chip" data-theme-page="" aria-pressed="' + (pg === "") + '">Light</button>' +
+      '<button type="button" class="chip" data-theme-page="graphite" aria-pressed="' + (pg === "graphite") + '">Dark grey</button>' +
+      '<button type="button" class="chip" data-theme-page="black" aria-pressed="' + (pg === "black") + '">Black</button></div>' +
       '<div class="actions"><button class="btn" type="button" data-theme-reset>Reset colours</button></div></section>';
   }
   function applyImportedTheme(t) {
     var tiles = {}; Object.keys(t.tiles || {}).forEach(function (k) { if (TILE_NAMES[k] && okHex(t.tiles[k])) tiles[k] = okHex(t.tiles[k]); });
-    THEME = { tiles: tiles, accent: okHex(t.accent), page: t.page === "graphite" ? "graphite" : "" };
+    THEME = { tiles: tiles, accent: okHex(t.accent), page: ["graphite", "black"].indexOf(t.page) >= 0 ? t.page : "" };
     saveTheme(); applyTheme();
   }
   document.addEventListener("click", function (e) {
@@ -532,7 +535,7 @@
     e.preventDefault();
     if (t.hasAttribute("data-tint")) { openTint(t.getAttribute("data-tint")); return; }
     if (t.hasAttribute("data-theme-accent")) { THEME.accent = okHex(t.getAttribute("data-theme-accent")); }
-    else if (t.hasAttribute("data-theme-page")) { THEME.page = t.getAttribute("data-theme-page") === "graphite" ? "graphite" : ""; }
+    else if (t.hasAttribute("data-theme-page")) { var p = t.getAttribute("data-theme-page"); THEME.page = ["graphite", "black"].indexOf(p) >= 0 ? p : ""; }
     else { THEME = { tiles: {}, accent: "", page: "" }; toast("Rang default pe wapas"); }
     saveTheme(); applyTheme(); render();
   });
@@ -833,6 +836,14 @@
           var map = {}; db.items.forEach(function (i) { map[i.id] = i; });
           items.forEach(function (i) { var ex = map[i.id]; if (!ex) db.items.push(i); else if ((i.updatedAt || "") > (ex.updatedAt || "")) Object.assign(ex, i); });
         }
+        if (data.settings && data.settings.dailyJournal && window.BN.cleanDailyJournal) {
+          var importedJournal = window.BN.cleanDailyJournal(data.settings.dailyJournal);
+          var journal = mode === "replace" ? Object.create(null) : window.BN.cleanDailyJournal(db.settings.dailyJournal);
+          Object.keys(importedJournal).forEach(function (date) {
+            if (!journal[date] || importedJournal[date].updatedAt >= journal[date].updatedAt) journal[date] = importedJournal[date];
+          });
+          db.settings.dailyJournal = journal;
+        }
         if (data.theme && typeof data.theme === "object") applyImportedTheme(data.theme);
         if (data.media && window.BNEditor && window.BNEditor.importMedia) window.BNEditor.importMedia(data.media);
         quietly(save); logEvent("import", "settings", (mode === "replace" ? "Backup se replace kiya: " : "Backup merge kiya: ") + items.length + " entries"); render(); toast((mode === "replace" ? "Replaced with " : "Merged ") + items.length + " entries");
@@ -1099,7 +1110,7 @@
       var ib = $("#installBtn"); if (deferredPrompt) ib.hidden = false;
       ib.addEventListener("click", function () { if (!deferredPrompt) return; deferredPrompt.prompt(); deferredPrompt.userChoice.finally(function () { deferredPrompt = null; ib.hidden = true; }); });
     }
-    if (r === "dashboard") {
+    if (r === "dashboard" && $("#captureForm")) {
       $("#captureForm").addEventListener("submit", function (e) { e.preventDefault(); var i = $("#captureInput"); var v = i.value; i.value = ""; capture(v); });
     }
     armMore();
@@ -1128,6 +1139,8 @@
     var act = t.getAttribute("data-action");
     if (act === "search") { openSearch(); return; }
     if (act === "new") { openChooser(); return; }
+    if (act === "studio-more") { var m = $("#studioMore"); if (!m.open) m.showModal(); return; }
+    if (t.closest("#studioMore") && t.hasAttribute("data-route")) $("#studioMore").close();
   });
   // click on dialog backdrop closes it
   $$("dialog").forEach(function (d) {
@@ -1169,7 +1182,6 @@
   };
   // boot after the feature modules (loaded after this file) have registered their views
   document.addEventListener("DOMContentLoaded", function () {
-    try { localStorage.removeItem("bhavnote.ai"); } catch (e) {} /* leftover key from the removed helper */
     db = load();
     loadTheme(); applyTheme();
     snapAll();

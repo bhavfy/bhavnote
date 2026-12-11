@@ -1,14 +1,14 @@
 {
   "name": "Bhavnote",
   "short_name": "Bhavnote",
-  "description": "Private studio notebook for an independent video editor — notes, YouTube store and clients, saved on this device.",
+  "description": "Private studio notebook: Notes, Calendar, Paisa, Books, Focus Timer and daily journal.",
   "id": "./",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#000000",
-  "theme_color": "#000000",
+  "background_color": "#f7f8fa",
+  "theme_color": "#f7f8fa",
   "categories": [
     "productivity",
     "utilities"
@@ -41,8 +41,8 @@
   ],
   "shortcuts": [
     {
-      "name": "Clients",
-      "url": "./#/clients",
+      "name": "Home",
+      "url": "./#/dashboard",
       "icons": [
         {
           "src": "icons/icon-192.png",
