@@ -1,8 +1,8 @@
 /* Bhavnote service worker — offline app shell. */
-const VERSION = "3.0.0-20261211-studio1";
-const CACHE = "bhavnote-v3-20261211-studio1";
+const VERSION = "3.0.0-20261211-studio2";
+const CACHE = "bhavnote-v3-20261211-studio2";
 const THUMBS = "bhavnote-thumbs";
-const SHELL = ["./", "./index.html", "./styles.css?v=20261211-studio1", "./studio.css?v=20261211-studio1", "./studio-home.js?v=20261211-studio1", "./app.js?v=20261211-studio1", "./paisa.js?v=20261211-studio1", "./calendar.js?v=20261211-studio1", "./editor.js?v=20261211-studio1", "./history.js?v=20261211-studio1", "./books.js?v=20261211-studio1", "./manifest.json",
+const SHELL = ["./", "./index.html", "./styles.css?v=20261211-studio2", "./studio.css?v=20261211-studio2", "./studio-home.js?v=20261211-studio2", "./app.js?v=20261211-studio2", "./paisa.js?v=20261211-studio2", "./calendar.js?v=20261211-studio2", "./editor.js?v=20261211-studio2", "./history.js?v=20261211-studio2", "./books.js?v=20261211-studio2", "./manifest.json",
   "./icons/icon-192.png", "./icons/icon-512.png", "./icons/maskable-192.png", "./icons/maskable-512.png", "./icons/apple-touch-icon.png", "./icons/favicon-32.png"];
 
 self.addEventListener("install", (e) => {

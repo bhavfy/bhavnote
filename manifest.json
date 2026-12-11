@@ -1,7 +1,7 @@
 {
   "name": "Bhavnote",
   "short_name": "Bhavnote",
-  "description": "Private studio notebook: Notes, Calendar, Paisa, Books, Focus Timer and daily journal.",
+  "description": "Private studio notebook: Notes, Calendar, Paisa, Books and Focus Timer.",
   "id": "./",
   "start_url": "./",
   "scope": "./",

@@ -3,7 +3,7 @@
   "use strict";
 
   var KEY = "bhavnote.v1";
-  var ASSET_V = "20261211-studio1";
+  var ASSET_V = "20261211-studio2";
   var SCHEMA = 3;
 
   /* ---------------- types ---------------- */
@@ -16,7 +16,7 @@
     expense:{ label: "Kharcha", one: "Kharcha", route: "paisa", icon: "i-wallet", opt: "category", opts: ["software", "gear", "internet", "food", "travel", "other"], hint: "Money spent" }
   };
   var ORDER = ["note", "post"];
-  var CREATE_ORDER = ["note", "post", "income", "expense"];
+  var CREATE_ORDER = ["note", "income", "expense"];
   var PLATFORMS = ["reel", "yt", "shorts"];
   var PLATFORM_LABEL = { reel: "Reel", yt: "YouTube", shorts: "Shorts" };
   var PAY_MODES = ["upi", "cash", "bank"];
